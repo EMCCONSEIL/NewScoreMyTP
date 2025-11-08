@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScoreMyTP - Due Diligence & Gestion des Risques Tiers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .gradient-primary {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        .gradient-success {
+            background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+        }
+        .gradient-warning {
+            background: linear-gradient(135deg, #92400e 0%, #f59e0b 100%);
+        }
+        .gradient-danger {
+            background: linear-gradient(135deg, #991b1b 0%, #ef4444 100%);
+        }
+        .sidebar {
+            transition: all 0.3s ease;
+            width: 280px;
+        }
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        .sidebar-link {
+            transition: all 0.2s ease;
+        }
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #60a5fa;
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .score-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .score-0 { background: #ef4444; }
+        .score-1 { background: #f59e0b; }
+        .score-2 { background: #eab308; }
+        .score-3 { background: #10b981; }
+        .tab-button {
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .tab-button.active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        'primary-light': '#3b82f6',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100">
+    
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar gradient-primary text-white shadow-2xl">
+            <div class="p-6 border-b border-white border-opacity-20">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-shield-alt text-3xl"></i>
+                        <div>
+                            <h1 class="text-xl font-bold">ScoreMyTP</h1>
+                            <p class="text-xs text-blue-200">Due Diligence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="p-4 space-y-2">
+                <a href="#" onclick="showSection('dashboard')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg active">
+                    <i class="fas fa-chart-pie w-6"></i>
+                    <span class="sidebar-text">Tableau de bord</span>
+                </a>
+                <a href="#" onclick="showSection('tiers')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-building w-6"></i>
+                    <span class="sidebar-text">Tiers</span>
+                </a>
+                <a href="#" onclick="showSection('cartographie')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-map-marked-alt w-6"></i>
+                    <span class="sidebar-text">Cartographie Risques</span>
+                </a>
+                <a href="#" onclick="showSection('cotations')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-star w-6"></i>
+                    <span class="sidebar-text">Évaluations</span>
+                </a>
+                <a href="#" onclick="showSection('evenements')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-calendar-alt w-6"></i>
+                    <span class="sidebar-text">Événements</span>
+                </a>
+                <a href="#" onclick="showSection('utilisateurs')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-users w-6"></i>
+                    <span class="sidebar-text">Utilisateurs</span>
+                </a>
+                <a href="#" onclick="showSection('parametrage')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg">
+                    <i class="fas fa-cog w-6"></i>
+                    <span class="sidebar-text">Paramétrage</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto">
+            <!-- Header -->
+            <header class="bg-white shadow-sm">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <div>
+                        <h2 id="page-title" class="text-2xl font-bold text-gray-800">Tableau de bord</h2>
+                        <p id="page-subtitle" class="text-sm text-gray-500">Vue d'ensemble de l'activité</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-bell text-xl"></i>
+                        </button>
+                        <div class="flex items-center space-x-3 px-4 py-2 bg-gray-100 rounded-lg">
+                            <i class="fas fa-user-circle text-2xl text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700" id="current-user">Admin</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section active fade-in">
+                    <!-- Welcome Banner -->
+                    <div id="welcome-banner" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl shadow-lg p-6 mb-6">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">👋 Bienvenue sur ScoreMyTP</h3>
+                                <p class="text-blue-100 mb-4">Plateforme Due Diligence & Gestion des Risques Tiers</p>
+                                <div class="space-y-2 text-sm">
+                                    <p>✅ <strong>8 tiers</strong> préchargés dans différentes familles métier</p>
+                                    <p>⚡ <strong>Cliquez sur le bouton "🔧 Initialiser Données Demo"</strong> en bas à droite pour générer des cotations automatiquement</p>
+                                    <p>🗺️ Une fois initialisé, explorez la <strong>Cartographie des Risques</strong> pour visualiser les risques par famille</p>
+                                </div>
+                            </div>
+                            <button onclick="document.getElementById('welcome-banner').remove()" class="text-white hover:text-gray-200">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Total Tiers</p>
+                                    <p id="stat-tiers" class="text-3xl font-bold text-blue-600 mt-2">0</p>
+                                    <p class="text-xs text-gray-400 mt-1">Entreprises suivies</p>
+                                </div>
+                                <div class="bg-blue-100 p-4 rounded-full">
+                                    <i class="fas fa-building text-2xl text-blue-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Cotations</p>
+                                    <p id="stat-cotations" class="text-3xl font-bold text-green-600 mt-2">0</p>
+                                    <p class="text-xs text-gray-400 mt-1">Évaluations réalisées</p>
+                                </div>
+                                <div class="bg-green-100 p-4 rounded-full">
+                                    <i class="fas fa-star text-2xl text-green-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Alertes</p>
+                                    <p id="stat-alertes" class="text-3xl font-bold text-orange-600 mt-2">0</p>
+                                    <p class="text-xs text-gray-400 mt-1">Cotations &gt; 1 an</p>
+                                </div>
+                                <div class="bg-orange-100 p-4 rounded-full">
+                                    <i class="fas fa-exclamation-triangle text-2xl text-orange-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6 card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Événements</p>
+                                    <p id="stat-events" class="text-3xl font-bold text-purple-600 mt-2">0</p>
+                                    <p class="text-xs text-gray-400 mt-1">Ce mois-ci</p>
+                                </div>
+                                <div class="bg-purple-100 p-4 rounded-full">
+                                    <i class="fas fa-calendar-alt text-2xl text-purple-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Répartition des scores</h3>
+                            <div style="height: 300px;">
+                                <canvas id="scoresChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Tiers par famille</h3>
+                            <div style="height: 300px;">
+                                <canvas id="familyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Cotations récentes</h3>
+                        <div id="recent-cotations" class="overflow-x-auto">
+                            <!-- Table will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tiers Section -->
+                <div id="tiers-section" class="section">
+                    <div class="mb-6 flex justify-between items-center">
+                        <div>
+                            <input type="text" id="tiers-search" placeholder="Rechercher un tiers..." class="px-4 py-2 border border-gray-300 rounded-lg w-96">
+                        </div>
+                        <button onclick="openTiersKYSModal()" class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Nouveau Tiers (KYS)</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SIRET</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dernière Cotation</th>
+                                        <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tiers-table" class="bg-white divide-y divide-gray-200">
+                                    <!-- Table rows will be populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cartographie des Risques Section -->
+                <div id="cartographie-section" class="section">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Cartographie des Risques par Famille</h3>
+                        <p class="text-gray-600">Vue d'ensemble des risques identifiés par famille de tiers</p>
+                    </div>
+
+                    <!-- Filtres -->
+                    <div class="mb-6 flex space-x-4">
+                        <select id="carto-famille-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Toutes les familles</option>
+                        </select>
+                        <select id="carto-risque-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Tous les types de risque</option>
+                        </select>
+                    </div>
+
+                    <!-- Matrix de risques -->
+                    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Matrice des Risques</h4>
+                        <div style="height: 400px;">
+                            <canvas id="riskMatrixChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Statistiques par famille -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">Top 5 - Familles à Risque Élevé</h4>
+                            <div id="top-risk-families" class="space-y-3">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl shadow-md p-6">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">Répartition par Criticité</h4>
+                            <div style="height: 250px;">
+                                <canvas id="criticalityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liste détaillée -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="px-6 py-4 bg-gray-50 border-b">
+                            <h4 class="text-lg font-semibold text-gray-800">Détail par Famille</h4>
+                        </div>
+                        <div id="cartographie-detail" class="p-6">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Événements Section -->
+                <div id="evenements-section" class="section">
+                    <div class="mb-6 flex justify-between items-center">
+                        <div></div>
+                        <button onclick="openEventModal()" class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Nouvel Événement</span>
+                        </button>
+                    </div>
+
+                    <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Events will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Cotations Section -->
+                <div id="cotations-section" class="section">
+                    <div class="mb-6 flex justify-between items-center">
+                        <div>
+                            <select id="cotation-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
+                                <!-- Options will be populated by JS -->
+                            </select>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="openCotationDetaillee()" class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition flex items-center space-x-2">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span>Évaluation Détaillée</span>
+                            </button>
+                            <button onclick="openCotationModal()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-700 transition flex items-center space-x-2">
+                                <i class="fas fa-star"></i>
+                                <span>Évaluation Simple</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tiers</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Risque</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Famille</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Raison</th>
+                                        <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilisateur</th>
+                                        <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cotations-table" class="bg-white divide-y divide-gray-200">
+                                    <!-- Table rows will be populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Utilisateurs Section -->
+                <div id="utilisateurs-section" class="section">
+                    <div class="mb-6 flex justify-end">
+                        <button onclick="openUserModal()" class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition flex items-center space-x-2">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Nouvel Utilisateur</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Admin</th>
+                                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Paramétrer</th>
+                                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Coter</th>
+                                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table" class="bg-white divide-y divide-gray-200">
+                                <!-- Table rows will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Paramétrage Section -->
+                <div id="parametrage-section" class="section">
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-6">Critères d'évaluation</h3>
+                        
+                        <div class="mb-6">
+                            <button onclick="openCritereModal()" class="gradient-primary text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                <i class="fas fa-plus mr-2"></i>
+                                Ajouter un critère
+                            </button>
+                        </div>
+
+                        <div id="criteres-list" class="space-y-4">
+                            <!-- Criteria will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals will be added here -->
+    <div id="modals-container"></div>
+
+    <!-- Storage Adapter - DOIT être chargé en PREMIER -->
+    <script src="js/storage-adapter.js"></script>
+    
+    <script src="js/config.js"></script>
+    <script src="js/criteres-templates.js"></script>
+    <script src="js/parametrage-grid.js"></script>
+    <script src="js/evenements-dashboard.js"></script>
+    <script src="js/tiers-kys.js"></script>
+    <script src="js/cotation-detaillee.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/modals.js"></script>
+    <script src="js/cartographie.js"></script>
+    <script src="js/init-data.js"></script>
+</body>
+</html>
